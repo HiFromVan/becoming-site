@@ -60,3 +60,6 @@ html[lang="en"] { --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Geo
 nav.top .links a.lang { white-space: nowrap; font-size: 13px; letter-spacing: .05em; border: 1px solid var(--faint); border-radius: 999px; padding: 1px 10px; }
 @media (max-width: 520px) { html[lang="en"] nav.top .links { gap: 12px; font-size: 14px; } }
 @media (max-width: 360px) { nav.top .links a:not(.lang):not(.gh) { display: none; } }
+nav.top .logo { display: inline-flex; align-items: center; gap: .55em; }
+nav.top .logo img { display: block; width: 26px; height: 26px; }
+@media (max-width: 520px) { nav.top .logo { letter-spacing: .16em; gap: .4em; } nav.top .logo img { width: 20px; height: 20px; } }

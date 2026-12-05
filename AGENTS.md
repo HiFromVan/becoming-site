@@ -16,11 +16,13 @@
 ```
 becoming-site/
 ├── tools/sync-wasm.sh      从 ../becoming 编译 WebAssembly 并复制进网站
+├── brand/                  Logo（宇宙之眼）素材和生成脚本，说明见 brand/README.md；不部署
 ├── wrangler.jsonc          Cloudflare 部署配置（Worker：becoming-site）
 └── public/
     ├── index.html          英文首页：从宇宙到意识的滚动叙事、初衷、石堆、实验室、前沿、书架
     ├── bg.js               背景粒子动效（按 data-stage 切换形态）
     ├── site.css            共用样式
+    ├── favicon.svg、mark.svg、*.png  图标（由 brand/src 生成，别手改）
     ├── zh/                 中文版（index.html、lab/vehicle/index.html；小车页从 /lab/vehicle/ 读 wasm）
     └── lab/vehicle/        石堆 04 小车实验：index.html（画图和按钮）+ selfworld.wasm（研究代码）+ version.json
 ```
