@@ -1,22 +1,22 @@
-# becoming 品牌素材
+# becoming brand assets
 
-## Logo：宇宙之眼（2026-12-06 定稿）
-眼睛的瞳孔是一个旋涡星系：宇宙通过我们看见自己。配色沿用 vmadethis 主站的青紫。
+## Logo: Cosmic Eye (final 2026-12-06)
+An eye whose pupil is a spiral galaxy: the universe seeing itself through us. Colors follow the cyan/violet of the vmadethis main site.
 
-| 文件 | 用途 |
+| File | Use |
 |---|---|
-| `mark.svg` / `mark-2048.png` | 精细版（星尘旋臂），大尺寸 |
-| `mark-small.svg` / `mark-small-1024.png` | 简化版（实心旋臂），≤64px：页头、favicon |
-| `mark-dark.svg` / `mark-dark-2048.png` | 浅色背景用 |
-| `app-icon.svg` / `app-icon-2048.png` | 圆角深色底图标 |
-| `avatar.svg` / `avatar-*.png` / `avatar-2048.jpg` | 社交头像（jpg 约 300KB，适合有 1MB 限制的平台） |
-| `wordmark-*.png` | Logo + "BECOMING" 横排组合 |
+| `mark.svg` / `mark-2048.png` | Detailed (stardust spiral arms), large sizes |
+| `mark-small.svg` / `mark-small-1024.png` | Simplified (solid arms) for ≤64px: header, favicon |
+| `mark-dark.svg` / `mark-dark-2048.png` | For light backgrounds |
+| `app-icon.svg` / `app-icon-2048.png` | Dark rounded-square icon |
+| `avatar.svg` / `avatar-*.png` / `avatar-2048.jpg` | Social avatar (the JPG is ~300 KB for platforms with a 1 MB limit) |
+| `wordmark-*.png` | Logo + "BECOMING" lockup |
 
-候选方案在 `options/`。
+Candidates are in `options/`.
 
-## 重新生成（需要 playwright-core + 本机 Chrome）
+## Regenerating (needs playwright-core and a local Chrome)
 ```
-node brand/src/eye.mjs brand public     # SVG，同时写 public/mark.svg、public/favicon.svg
-node brand/src/export-png.mjs brand     # 高清 PNG
-node brand/src/icons.mjs public         # 网站 PNG 图标（favicon-32、apple-touch-icon 等）
+node brand/src/eye.mjs brand public     # SVGs; also writes public/mark.svg and public/favicon.svg
+node brand/src/export-png.mjs brand     # high-res PNGs
+node brand/src/icons.mjs public         # site PNG icons (favicon-32, apple-touch-icon, ...)
 ```
