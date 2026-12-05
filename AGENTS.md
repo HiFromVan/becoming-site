@@ -6,7 +6,7 @@
 2026-12-05 从 becoming 仓库的 `site/` 拆出（保留了提交历史）。
 
 ## 约定
-- 全程简体中文；页面文案也用中文。共用规则（统计、部署、测试）见本机上层 `../AGENTS.md`。
+- 文档用简体中文。**网站英文为主、带中文版**：英文页在 `public/`（`/`、`/lab/vehicle/`），中文页在 `public/zh/`（`/zh/`、`/zh/lab/vehicle/`），导航有 EN / 中文 切换。改内容时两边一起改（石堆、前沿 FRONTS、书架都各有一份）。共用规则（统计、部署、测试）见本机上层 `../AGENTS.md`。
 - 网站文件只放 `public/`，不依赖构建工具；私有文件绝不能放进 `public/`。
 - 石堆有新结论时，同步更新 `public/index.html` 的石堆部分，状态如实写（没跑完就写没跑完）。
 - 前沿条目在 `public/index.html` 的 `FRONTS` 数组里，每条必须附原始出处；只读过摘要的标"摘要"。
@@ -18,9 +18,10 @@ becoming-site/
 ├── tools/sync-wasm.sh      从 ../becoming 编译 WebAssembly 并复制进网站
 ├── wrangler.jsonc          Cloudflare 部署配置（Worker：becoming-site）
 └── public/
-    ├── index.html          首页：从宇宙到意识的滚动叙事、初衷、石堆、实验室、前沿、书架
+    ├── index.html          英文首页：从宇宙到意识的滚动叙事、初衷、石堆、实验室、前沿、书架
     ├── bg.js               背景粒子动效（按 data-stage 切换形态）
     ├── site.css            共用样式
+    ├── zh/                 中文版（index.html、lab/vehicle/index.html；小车页从 /lab/vehicle/ 读 wasm）
     └── lab/vehicle/        石堆 04 小车实验：index.html（画图和按钮）+ selfworld.wasm（研究代码）+ version.json
 ```
 

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小车实验 · Becoming</title>
+<meta name="description" content="石堆 04 的网页版：三辆小车学会找食物后，你来搞破坏，看谁能自己恢复。">
+<meta name="theme-color" content="#04050a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+<link rel="alternate" hreflang="en" href="https://becoming.vmadethis.com/lab/vehicle/">
+<link rel="stylesheet" href="/site.css">
+<style>
+  body { padding: 76px 0 40px; }
+  .intro { max-width: 760px; }
+  .intro h1 { font-family: var(--serif); font-size: clamp(28px, 4.4vw, 42px); line-height: 1.3; margin: 6px 0 12px; }
+  .intro p { color: #cfcabe; }
+  .cars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
+  .car { padding: 16px; }
+  .car h3 { font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .car h3 small { font-family: var(--sans); font-size: 12px; color: var(--dim); font-weight: 400; }
+  .car canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; background: #070912; border: 1px solid var(--faint); margin: 10px 0; touch-action: manipulation; }
+  .bar { height: 8px; border-radius: 4px; background: rgba(233,230,223,.12); overflow: hidden; position: relative; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--green); }
+  .bar b { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: rgba(255,255,255,.5); }
+  .status { font-size: 14px; margin-top: 8px; min-height: 3.4em; }
+  .status .ok { color: var(--green); } .status .bad { color: var(--red); } .status .wait { color: var(--gold); }
+  .mini { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; }
+  .controls { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .controls .label { font-size: 13px; color: var(--dim); margin-right: 2px; }
+  .controls .btn { font-size: 14px; padding: 7px 16px; }
+  .controls .btn.on { border-color: var(--red); color: var(--red); }
+  .controls input[type=range] { accent-color: var(--gold); width: 160px; }
+  .seed { width: 96px; background: transparent; color: var(--ink); border: 1px solid var(--faint); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; }
+  .src { margin-top: 10px; font-size: 12px; color: var(--dim); }
+  .src a { color: var(--dim); }
+  .log { margin-top: 18px; font-size: 13px; color: var(--dim); max-height: 140px; overflow: auto; }
+  .explain { margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .explain h3 { font-size: 19px; margin-bottom: 8px; }
+  .explain p, .explain li { font-size: 14.5px; color: #cfcabe; }
+  .explain ul { padding-left: 1.2em; } .explain li + li { margin-top: 6px; }
+  .langsw { position: fixed; top: 14px; right: clamp(16px, 4vw, 40px); z-index: 5; font-size: 13px; color: var(--dim); border: 1px solid var(--faint); border-radius: 999px; padding: 1px 10px; }
+  .back { position: fixed; top: 14px; left: clamp(16px, 4vw, 40px); z-index: 5; font-size: 14px; border: 0; color: var(--dim); }
+  @media (max-width: 860px) { .cars, .explain { grid-template-columns: 1fr; } .car canvas { max-width: 420px; margin: 10px auto; } }
+</style>
+</head>
+<body>
+<a class="back" href="/zh/#lab">← Becoming</a>
+<a class="langsw" href="/lab/vehicle/" hreflang="en" lang="en">EN</a>
+<main class="wrap">
+  <div class="intro">
+    <div class="kicker">Lab · 石堆 04</div>
+    <h1>三辆小车，谁能自己恢复？</h1>
+    <p>每辆小车有两个"眼睛"（闻食物的传感器）和两个轮子，3 个数决定它怎么开。没人告诉它怎么找吃的，它靠一条规则自己学：<b>最近吃得不够，就随机改一下自己的参数</b>。三辆车只差一件事：对自己的身体有没有模型。</p>
+    <p class="muted">玩法：等三辆车都显示"学会了"，再点下面的扰动按钮搞破坏，看谁能恢复。可以把速度调快。</p>
+  </div>
+
+  <div class="cars" id="cars"></div>
+
+  <div class="controls">
+    <span class="label">搞破坏：</span>
+    <button class="btn" data-p="0">🔁 左右轮对调</button>
+    <button class="btn" data-p="1">↩️ 右轮反转</button>
+    <button class="btn" data-p="2">🌊 加一股水流</button>
+    <button class="btn" data-p="3">🍎 食物变少、集中</button>
+    <button class="btn" id="heal">✨ 全部复原</button>
+  </div>
+  <div class="controls">
+    <span class="label">速度：</span><input type="range" id="speed" min="0" max="100" value="45"> <span class="mini" id="spv"></span>
+    <button class="btn" id="pause">⏸ 暂停</button>
+    <button class="btn" id="reseed">🎲 换一批小车</button>
+    <span class="label">种子</span><input id="seed" class="seed" type="number" min="0" inputmode="numeric" aria-label="种子">
+  </div>
+  <p class="src">运行的是研究仓库里的同一份 Rust 代码，编译成 WebAssembly 在你的浏览器里跑：<a id="ver" href="https://github.com/HiFromVan/becoming/tree/main/crates/selfworld">crates/selfworld</a></p>
+  <div class="log panel" id="log"></div>
+
+  <div class="explain">
+    <div class="panel">
+      <h3>三辆车的区别</h3>
+      <ul>
+        <li><b style="color:#ffb27a">没有自我模型</b>：想往哪转，就直接给轮子发什么指令。</li>
+        <li><b style="color:var(--cyan)">分清我和世界</b>：一直用本体感觉（实际转了多少、走了多少）修正一个模型：<i>实际运动 = A × 指令 + c</i>。A 是"我的身体"，c 是"不管我怎么做都存在的偏差"，也就是世界。发指令前先用模型换算。</li>
+        <li><b style="color:#c9a8ff">不分</b>：模型里只有 A，所有偏差都算在"我"头上。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>正式实验的结果（100 个种子）</h3>
+      <p>右轮反转后：没有自我模型的 <b style="color:var(--red)">0/100</b> 恢复，分清的 84/100，不分的 88/100。</p>
+      <p>水流下：分清的 83/100，<b>不分的反而 90/100</b>。</p>
+      <p>所以自我模型有用，但"分清我和世界"没有额外的用处：要把动作做对，只需要知道"这个指令会有什么后果"。<a href="https://github.com/HiFromVan/becoming/tree/main/stones/04-self-world">完整的预注册和结论 →</a></p>
+      <p class="muted" style="font-size:13px">网页里跑的就是正式实验的代码，随机数也一样：输入种子 3001–3100，就是正式实验里的那一局，"学会"阶段通常逐步一致。跑到上万步时，浏览器和电脑上的数学函数（ln、cos 等）最后一位舍入不同，结果可能分叉。另外正式实验是每辆车一学会就立刻扰动，网页上由你决定什么时候扰动。</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(async () => {
+  // 小车的全部规则来自 becoming 仓库的 crates/selfworld（Rust），编译成 WebAssembly 在你的浏览器里运行。
+  // 这里只负责画图和按钮，不包含任何实验逻辑。
+  const PERTURB = ['左右轮对调', '右轮反转', '水流', '食物变少、集中'];
+  const KINDS = [
+    { k: 'R', name: '没有自我模型', color: '#ffb27a' },
+    { k: 'S', name: '分清我和世界', color: '#7ee6ff' },
+    { k: 'S0', name: '不分', color: '#c9a8ff' },
+  ];
+  const bytes = fetch('/lab/vehicle/selfworld.wasm');
+  const { instance } = await (WebAssembly.instantiateStreaming
+    ? WebAssembly.instantiateStreaming(bytes, {}).catch(async () => WebAssembly.instantiate(await (await fetch('/lab/vehicle/selfworld.wasm')).arrayBuffer(), {}))
+    : WebAssembly.instantiate(await (await bytes).arrayBuffer(), {}));
+  const W = instance.exports;
+  fetch('/lab/vehicle/version.json').then(r => r.json()).then(v => {
+    const a = document.getElementById('ver');
+    a.textContent = `becoming@${v.commit} · crates/selfworld`; a.href = `https://github.com/HiFromVan/becoming/tree/${v.commit}/crates/selfworld`;
+  }).catch(() => {});
+
+  // 读状态：布局见 crates/selfworld/src/wasm.rs 的 sw_state
+  let SIZE, EAT_R, THETA, STABLE, CAP, HEAD, STRIDE;
+  function read() {
+    const head = new Float64Array(W.memory.buffer, W.sw_state(), 8);
+    [SIZE, EAT_R, THETA, STABLE, CAP, HEAD, STRIDE] = head;
+    const o = new Float64Array(W.memory.buffer, W.sw_state(), HEAD + 3 * STRIDE);
+    return KINDS.map((K, i) => {
+      const b = o.subarray(HEAD + i * STRIDE, HEAD + (i + 1) * STRIDE), nf = b[24], food = [];
+      for (let j = 0; j < nf; j++) food.push([b[25 + 2 * j], b[26 + 2 * j]]);
+      return { kind: K.k, x: b[0], y: b[1], h: b[2], energy: b[3], t: b[4], calm: b[5], since: b[6], result: b[7], recover: !!b[8], jumps: b[9],
+        q: [b[10], b[11], b[12]], a: [[b[13], b[14]], [b[15], b[16]]], c: b[17], current: b[18], swap: !!b[19], reverseRight: !!b[20],
+        patch: b[21] ? [b[22], b[23]] : null, food };
+    });
+  }
+
+  // ---------- 界面 ----------
+  const box = document.getElementById('cars');
+  const views = KINDS.map(K => {
+    const d = document.createElement('div');
+    d.className = 'car panel';
+    d.innerHTML = `<h3><span style="color:${K.color}">${K.name}</span><small></small></h3><canvas></canvas>
+      <div class="bar"><i></i><b></b></div><div class="status"></div><div class="mini"></div>`;
+    box.append(d);
+    return { K, el: d, cv: d.querySelector('canvas'), bar: d.querySelector('.bar i'), st: d.querySelector('.status'), mini: d.querySelector('.mini'), step: d.querySelector('h3 small'), trail: [] };
+  });
+  let seed = 0, paused = false, cars = [];
+  const logEl = document.getElementById('log'), seedEl = document.getElementById('seed');
+  function log(msg) { const p = document.createElement('div'); p.textContent = msg; logEl.prepend(p); }
+  function reset(s) {
+    seed = Number.isInteger(s) && s >= 0 ? s : (Math.random() * 1e6) | 0;
+    seedEl.value = seed;
+    W.sw_reset(seed); cars = read(); views.forEach(v => v.trail = []);
+    document.querySelectorAll('[data-p]').forEach(b => b.classList.remove('on'));
+    logEl.innerHTML = '';
+    log(`新的一批小车（种子 ${seed}）。三辆车的初始参数、位置、食物完全相同。` + (seed >= 3001 && seed <= 3100 ? ' 这个种子在正式实验里用过。' : ''));
+  }
+  const fromHash = parseInt(location.hash.slice(1), 10);
+  reset(Number.isNaN(fromHash) ? undefined : fromHash);
+
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    const k = +b.dataset.p, on = k === 3 || !b.classList.contains('on');
+    W.sw_perturb(k, on ? 1 : 0);
+    if (k < 3) b.classList.toggle('on', on);
+    log(`第 ${cars[0].t} 步：${PERTURB[k]}${on ? '' : '（撤销）'}。开始计时，看谁先恢复。`);
+  });
+  document.getElementById('heal').onclick = () => {
+    W.sw_heal();
+    document.querySelectorAll('[data-p]').forEach(b => b.classList.remove('on'));
+    log(`第 ${cars[0].t} 步：全部复原。`);
+  };
+  document.getElementById('reseed').onclick = () => reset();
+  seedEl.onchange = () => reset(parseInt(seedEl.value, 10));
+  const pauseBtn = document.getElementById('pause');
+  pauseBtn.onclick = () => { paused = !paused; pauseBtn.textContent = paused ? '▶ 继续' : '⏸ 暂停'; };
+  const speedEl = document.getElementById('speed'), spv = document.getElementById('spv');
+  const stepsPerFrame = () => Math.round(Math.pow(10, speedEl.value / 100 * 3)); // 1～1000
+  const showSpeed = () => spv.textContent = `每帧 ${stepsPerFrame()} 步`;
+  speedEl.oninput = showSpeed; showSpeed();
+
+  function drawCar(v, car) {
+    const cv = v.cv, ctx = cv.getContext('2d');
+    const dpr = Math.min(devicePixelRatio || 1, 2), S = cv.clientWidth;
+    if (cv.width !== Math.round(S * dpr)) { cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const k = S / SIZE;
+    ctx.fillStyle = '#070912'; ctx.fillRect(0, 0, S, S);
+    if (car.current) { // 水流
+      ctx.strokeStyle = 'rgba(126,230,255,.12)'; ctx.lineWidth = 1;
+      const o = (performance.now() / 40) % 20;
+      for (let y = -20; y < S + 20; y += 20) { ctx.beginPath(); for (let x = 0; x <= S; x += 8) ctx.lineTo(x, y + o + Math.sin(x / 30 + y) * 4); ctx.stroke(); }
+    }
+    if (car.patch) { ctx.strokeStyle = 'rgba(255,207,122,.18)'; ctx.setLineDash([4, 4]); ctx.strokeRect(car.patch[0] * k, car.patch[1] * k, 40 * k, 40 * k); ctx.setLineDash([]); }
+    ctx.fillStyle = v.K.color; // 轨迹
+    v.trail.forEach(([x, y], i) => { ctx.globalAlpha = i / v.trail.length * 0.5; ctx.fillRect(x * k - 1, y * k - 1, 2, 2); });
+    ctx.globalAlpha = 1;
+    for (const [fx, fy] of car.food) { // 食物
+      ctx.fillStyle = 'rgba(142,240,184,.15)'; ctx.beginPath(); ctx.arc(fx * k, fy * k, EAT_R * k, 0, 7); ctx.fill();
+      ctx.fillStyle = '#8ef0b8'; ctx.beginPath(); ctx.arc(fx * k, fy * k, 3, 0, 7); ctx.fill();
+    }
+    ctx.save(); ctx.translate(car.x * k, car.y * k); ctx.rotate(car.h); // 小车：身体 + 两个眼睛的方向
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
+    [1, -1].forEach(s => { ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(4 + 12 * Math.cos(s * Math.PI / 4), 12 * Math.sin(s * Math.PI / 4)); ctx.stroke(); });
+    ctx.fillStyle = v.K.color; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, 5); ctx.lineTo(-6, -5); ctx.closePath(); ctx.fill();
+    if (car.reverseRight) { ctx.fillStyle = '#ff7a6b'; ctx.fillRect(-6, 4, 6, 2.5); }
+    ctx.restore();
+  }
+
+  function status(car) {
+    const progress = `能量连续达标 ${Math.min(car.calm, STABLE)}/${STABLE} 步`;
+    const [doing, done, fail] = car.recover ? ['恢复中…', '恢复了', '没恢复'] : ['学习中…', '学会了', '没学会'];
+    if (car.result === -2) return `<span class="wait">${doing}</span> ${car.recover ? `已过 ${car.t - car.since} 步 · ` : ''}${progress}`;
+    if (car.result === -1) return `<span class="bad">${fail}</span>（超过 ${CAP} 步）`;
+    return `<span class="ok">${done}</span>，用了 ${car.result} 步`;
+  }
+
+  function frame() {
+    if (!paused) W.sw_step(stepsPerFrame());
+    cars = read();
+    cars.forEach((car, i) => {
+      const v = views[i];
+      if (!paused) { v.trail.push([car.x, car.y]); if (v.trail.length > 160) v.trail.shift(); }
+      drawCar(v, car);
+      v.bar.style.width = car.energy * 100 + '%';
+      v.bar.style.background = car.energy >= THETA ? 'var(--green)' : 'var(--red)';
+      v.st.innerHTML = status(car);
+      v.step.textContent = `第 ${car.t} 步`;
+      const f = x => (x >= 0 ? ' ' : '') + x.toFixed(2);
+      v.mini.textContent = `参数 [${car.q.map(f).join(',')}] · 改参数 ${car.jumps} 次` +
+        (car.kind === 'R' ? '' : `\n身体模型 A=[[${f(car.a[0][0])},${f(car.a[0][1])}],[${f(car.a[1][0])},${f(car.a[1][1])}]]` + (car.kind === 'S' ? ` c=${f(car.c)}` : ''));
+      v.mini.style.whiteSpace = 'pre-wrap';
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -54,3 +54,9 @@ footer { padding: 80px 0 50px; color: var(--dim); font-size: 14px; text-align: c
 
 nav.top .links a.gh { display: inline-grid; place-items: center; vertical-align: middle; opacity: .7; transition: opacity .2s; }
 nav.top .links a.gh:hover { opacity: 1; }
+
+/* 英文页面：拉丁字体优先，中文字体作后备 */
+html[lang="en"] { --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", serif; --sans: -apple-system, "Helvetica Neue", "Segoe UI", "PingFang SC", sans-serif; }
+nav.top .links a.lang { white-space: nowrap; font-size: 13px; letter-spacing: .05em; border: 1px solid var(--faint); border-radius: 999px; padding: 1px 10px; }
+@media (max-width: 520px) { html[lang="en"] nav.top .links { gap: 12px; font-size: 14px; } }
+@media (max-width: 360px) { nav.top .links a:not(.lang):not(.gh) { display: none; } }
