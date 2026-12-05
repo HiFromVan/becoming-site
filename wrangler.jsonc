@@ -1,4 +1,4 @@
-// Becoming 展示网站：Cloudflare Workers 静态资源托管（只上传 public/）
+// becoming.vmadethis.com：Becoming 的展示网站。Cloudflare Workers 静态资源托管，只上传 public/；推送 main 即自动部署。
 {
   "name": "becoming-site",
   "compatibility_date": "2026-12-01",
