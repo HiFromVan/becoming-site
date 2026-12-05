@@ -1,7 +1,7 @@
 # becoming-site · Working Rules
 
 ## Purpose
-`becoming.vmadethis.com`: the website of the research project [becoming](https://github.com/HiFromVan/becoming).
+`becoming.vmadethis.com`: the website of the research project [becoming](https://github.com/vmadethis/becoming).
 The research itself lives in the becoming repo (and may not always be a website); this repo only presents its motivation, the cairns (findings) and the research frontier.
 Split out of the becoming repo's `site/` folder on 2026-12-05 (history preserved).
 

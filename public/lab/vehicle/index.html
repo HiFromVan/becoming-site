@@ -73,7 +73,7 @@
     <button class="btn" id="reseed">🎲 New vehicles</button>
     <span class="label">Seed</span><input id="seed" class="seed" type="number" min="0" inputmode="numeric" aria-label="Seed">
   </div>
-  <p class="src">This runs the same Rust code as the research repository, compiled to WebAssembly in your browser: <a id="ver" href="https://github.com/HiFromVan/becoming/tree/main/crates/selfworld">crates/selfworld</a></p>
+  <p class="src">This runs the same Rust code as the research repository, compiled to WebAssembly in your browser: <a id="ver" href="https://github.com/vmadethis/becoming/tree/main/crates/selfworld">crates/selfworld</a></p>
   <div class="log panel" id="log"></div>
 
   <div class="explain">
@@ -89,7 +89,7 @@
       <h3>Results of the formal experiment (100 seeds)</h3>
       <p>After reversing the right wheel: <b style="color:var(--red)">0/100</b> recover without a self-model, 84/100 when telling me from the world, 88/100 when not separating.</p>
       <p>In a current: 83/100 when separating, <b>but 90/100 when not</b>.</p>
-      <p>So a self-model helps, but telling me from the world adds nothing: to act correctly you only need to know "what this command will do". <a href="https://github.com/HiFromVan/becoming/tree/main/stones/04-self-world">Full pre-registration and conclusion →</a></p>
+      <p>So a self-model helps, but telling me from the world adds nothing: to act correctly you only need to know "what this command will do". <a href="https://github.com/vmadethis/becoming/tree/main/stones/04-self-world">Full pre-registration and conclusion →</a></p>
       <p class="muted" style="font-size:13px">The page runs the formal experiment's code with the same random numbers: enter a seed from 3001–3100 and you get that exact run, usually step-for-step identical through the learning phase. Over tens of thousands of steps, math functions (ln, cos…) round their last digit differently in browsers and on desktops, so runs may diverge. Also, the formal experiment perturbs each vehicle the moment it has learned; here, you decide when.</p>
     </div>
   </div>
@@ -112,7 +112,7 @@
   const W = instance.exports;
   fetch('version.json').then(r => r.json()).then(v => {
     const a = document.getElementById('ver');
-    a.textContent = `becoming@${v.commit} · crates/selfworld`; a.href = `https://github.com/HiFromVan/becoming/tree/${v.commit}/crates/selfworld`;
+    a.textContent = `becoming@${v.commit} · crates/selfworld`; a.href = `https://github.com/vmadethis/becoming/tree/${v.commit}/crates/selfworld`;
   }).catch(() => {});
 
   // 读状态：布局见 crates/selfworld/src/wasm.rs 的 sw_state

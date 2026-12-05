@@ -72,7 +72,7 @@
     <button class="btn" id="reseed">🎲 换一批小车</button>
     <span class="label">种子</span><input id="seed" class="seed" type="number" min="0" inputmode="numeric" aria-label="种子">
   </div>
-  <p class="src">运行的是研究仓库里的同一份 Rust 代码，编译成 WebAssembly 在你的浏览器里跑：<a id="ver" href="https://github.com/HiFromVan/becoming/tree/main/crates/selfworld">crates/selfworld</a></p>
+  <p class="src">运行的是研究仓库里的同一份 Rust 代码，编译成 WebAssembly 在你的浏览器里跑：<a id="ver" href="https://github.com/vmadethis/becoming/tree/main/crates/selfworld">crates/selfworld</a></p>
   <div class="log panel" id="log"></div>
 
   <div class="explain">
@@ -88,7 +88,7 @@
       <h3>正式实验的结果（100 个种子）</h3>
       <p>右轮反转后：没有自我模型的 <b style="color:var(--red)">0/100</b> 恢复，分清的 84/100，不分的 88/100。</p>
       <p>水流下：分清的 83/100，<b>不分的反而 90/100</b>。</p>
-      <p>所以自我模型有用，但"分清我和世界"没有额外的用处：要把动作做对，只需要知道"这个指令会有什么后果"。<a href="https://github.com/HiFromVan/becoming/tree/main/stones/04-self-world">完整的预注册和结论 →</a></p>
+      <p>所以自我模型有用，但"分清我和世界"没有额外的用处：要把动作做对，只需要知道"这个指令会有什么后果"。<a href="https://github.com/vmadethis/becoming/tree/main/stones/04-self-world">完整的预注册和结论 →</a></p>
       <p class="muted" style="font-size:13px">网页里跑的就是正式实验的代码，随机数也一样：输入种子 3001–3100，就是正式实验里的那一局，"学会"阶段通常逐步一致。跑到上万步时，浏览器和电脑上的数学函数（ln、cos 等）最后一位舍入不同，结果可能分叉。另外正式实验是每辆车一学会就立刻扰动，网页上由你决定什么时候扰动。</p>
     </div>
   </div>
@@ -111,7 +111,7 @@
   const W = instance.exports;
   fetch('/lab/vehicle/version.json').then(r => r.json()).then(v => {
     const a = document.getElementById('ver');
-    a.textContent = `becoming@${v.commit} · crates/selfworld`; a.href = `https://github.com/HiFromVan/becoming/tree/${v.commit}/crates/selfworld`;
+    a.textContent = `becoming@${v.commit} · crates/selfworld`; a.href = `https://github.com/vmadethis/becoming/tree/${v.commit}/crates/selfworld`;
   }).catch(() => {});
 
   // 读状态：布局见 crates/selfworld/src/wasm.rs 的 sw_state
